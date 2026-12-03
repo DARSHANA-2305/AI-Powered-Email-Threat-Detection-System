@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelMail AI | Email Threat Detection System</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js CDN for Dashboard Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+      <div class="brand" data-nav="home">
+        <span class="brand-icon">🛡️</span>
+        <span>SentinelMail AI</span>
+      </div>
+      <button id="menu-toggle" class="icon-btn" aria-label="Toggle navigation">☰</button>
+    </header>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand" data-nav="home">
+        <div class="brand-badge">🛡️</div>
+        <div>
+          <div class="brand-title">SentinelMail AI</div>
+          <div class="brand-sub">Threat Detection Suite</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-nav="home">🏠 Home</button>
+        <button class="nav-item auth-only hidden" data-nav="dashboard">📊 Dashboard</button>
+        <button class="nav-item auth-only hidden" data-nav="analyze">🔍 Analyze Email</button>
+        <button class="nav-item auth-only hidden" data-nav="history">🕒 History</button>
+        <button class="nav-item" data-nav="awareness">🎓 Security Awareness</button>
+        <button class="nav-item admin-only hidden" data-nav="admin">⚙️ Admin Panel</button>
+        <button class="nav-item" data-nav="about">ℹ️ About Project</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="user-card" class="user-card hidden">
+          <div id="user-name" class="user-name"></div>
+          <div id="user-email" class="user-email"></div>
+          <span id="user-role" class="role-pill"></span>
+          <button id="logout-btn" class="btn btn-danger-outline btn-full mt-sm">Logout</button>
+        </div>
+
+        <div id="guest-actions" class="guest-actions">
+          <button class="btn btn-primary btn-full" data-nav="login">Login</button>
+          <button class="btn btn-secondary btn-full" data-nav="register">Create Account</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Mode / Backend Connection Status Banner -->
+      <div class="status-banner">
+        <div class="status-left">
+          <span id="mode-dot" class="dot dot-amber"></span>
+          <span id="mode-text">
+            Mode: <strong>Client-Side Heuristic Demo</strong> (Browser storage; connect FastAPI backend for real ML &amp; DB)
+          </span>
+        </div>
+        <button id="toggle-backend-panel" class="btn btn-sm btn-secondary">Backend Settings</button>
+      </div>
+
+      <!-- Backend URL Configuration Drawer -->
+      <div id="backend-panel" class="card backend-panel hidden">
+        <h3>Connect FastAPI Backend (Optional)</h3>
+        <p class="muted">
+          Leave blank for standalone 3-file GitHub Pages demo mode, or enter your FastAPI URL
+          (e.g. <code>http://localhost:8000</code> or <code>https://your-app.onrender.com</code>).
+        </p>
+        <div class="inline-form">
+          <input id="backend-url-input" type="url" placeholder="https://your-backend.onrender.com" />
+          <button id="save-backend-btn" class="btn btn-primary">Connect</button>
+          <button id="clear-backend-btn" class="btn btn-secondary">Use Demo Mode</button>
+        </div>
+        <div id="backend-status-msg" class="feedback-msg hidden"></div>
+      </div>
+
+      <!-- Global Toast / Alert -->
+      <div id="global-alert" class="alert hidden"></div>
+
+      <!-- 1. HOME VIEW -->
+      <section id="view-home" class="view">
+        <div class="hero card">
+          <span class="pill-badge">AI-Powered Email Security Platform</span>
+          <h1>Detect Phishing &amp; Email Threats Before You Click</h1>
+          <p class="hero-desc">
+            Analyze suspicious emails for phishing language, URL anomalies, and sender domain
+            impersonation. Built with a clean cybersecurity interface, dynamic analytics, and an
+            interactive security awareness quiz.
+          </p>
+          <div class="hero-actions">
+            <button id="hero-cta-btn" class="btn btn-primary">Get Started</button>
+            <button class="btn btn-secondary" data-nav="awareness">Take Phishing Quiz</button>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-lg">
+          <div class="card feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>ML &amp; Threat Scoring</h3>
+            <p class="muted">
+              Combines text classification (TF-IDF + Logistic Regression on backend, or transparent
+              keyword heuristics in standalone demo mode) with URL and sender risk signals.
+            </p>
+          </div>
+          <div class="card feature-card">
+            <div class="feature-icon">🔗</div>
+            <h3>Suspicious URL Inspection</h3>
+            <p class="muted">
+              Safely extracts links without visiting them. Flags raw IP URLs, URL shorteners,
+              punycode tricks, unencrypted HTTP links, and checks Safe Browsing when backend API is configured.
+            </p>
+          </div>
+          <div class="card feature-card">
+            <div class="feature-icon">🕵️</div>
+            <h3>Sender Forensics</h3>
+            <p class="muted">
+              Detects brand display-name spoofing (e.g., PayPal using gmail.com), lookalike typosquatting
+              domains, and high-abuse TLDs.
+            </p>
+          </div>
+          <div class="card feature-card">
+            <div class="feature-icon">🎓</div>
+            <h3>Security Awareness Training</h3>
+            <p class="muted">
+              Learn real-world phishing red flags and test your knowledge with a graded 5-question
+              cybersecurity awareness quiz.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LOGIN VIEW -->
+      <section id="view-login" class="view hidden">
+        <div class="card auth-card">
+          <h2>Sign In</h2>
+          <p class="muted">Access your threat dashboard, email scanner, and scan history.</p>
+          <form id="login-form" class="stack-form mt-md">
+            <label>
+              <span>Email Address</span>
+              <input id="login-email" type="email" required placeholder="student@college.edu" />
+            </label>
+            <label>
+              <span>Password</span>
+              <input id="login-password" type="password" required placeholder="••••••••" />
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Login</button>
+          </form>
+          <p class="auth-switch">
+            Don't have an account?
+            <button class="link-btn" data-nav="register">Register here</button>
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. REGISTER VIEW -->
+      <section id="view-register" class="view hidden">
+        <div class="card auth-card">
+          <h2>Create Account</h2>
+          <p class="muted">
+            First registered user in local demo mode automatically receives <strong>Admin</strong> access.
+          </p>
+          <form id="register-form" class="stack-form mt-md">
+            <label>
+              <span>Full Name</span>
+              <input id="reg-name" type="text" required minlength="2" placeholder="Aarav Sharma" />
+            </label>
+            <label>
+              <span>Email Address</span>
+              <input id="reg-email" type="email" required placeholder="student@college.edu" />
+            </label>
+            <label>
+              <span>Password (min 6 characters)</span>
+              <input id="reg-password" type="password" required minlength="6" placeholder="••••••••" />
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Register</button>
+          </form>
+          <p class="auth-switch">
+            Already registered?
+            <button class="link-btn" data-nav="login">Login here</button>
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. MAIN DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view hidden">
+        <div class="section-header">
+          <div>
+            <h2>Security Dashboard</h2>
+            <p class="muted">Live statistics computed from your stored analysis records.</p>
+          </div>
+          <button class="btn btn-primary" data-nav="analyze">+ Analyze New Email</button>
+        </div>
+
+        <div class="grid-4 mt-md">
+          <div class="card stat-card">
+            <div class="stat-label">Total Analyzed</div>
+            <div id="stat-total" class="stat-value text-sky">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Phishing Detected</div>
+            <div id="stat-phishing" class="stat-value text-rose">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Legitimate Emails</div>
+            <div id="stat-legit" class="stat-value text-emerald">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">High-Risk Alerts</div>
+            <div id="stat-high" class="stat-value text-amber">0</div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-lg">
+          <div class="card">
+            <h3>Weekly Email Analysis</h3>
+            <div class="chart-wrap">
+              <canvas id="weekly-chart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Risk Level Distribution</h3>
+            <div class="chart-wrap">
+              <canvas id="risk-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-lg">
+          <div class="section-header">
+            <h3>Recent Analyses</h3>
+            <button class="link-btn" data-nav="history">View All →</button>
+          </div>
+          <div id="dashboard-recent" class="table-wrap mt-sm"></div>
+        </div>
+      </section>
+
+      <!-- 5. EMAIL THREAT ANALYSIS VIEW -->
+      <section id="view-analyze" class="view hidden">
+        <div class="section-header">
+          <div>
+            <h2>Email Threat Analyzer</h2>
+            <p class="muted">Paste suspicious email details below. Raw email body is never stored.</p>
+          </div>
+          <div class="btn-group">
+            <button id="load-phish-sample" class="btn btn-sm btn-danger-outline">Load Phishing Sample</button>
+            <button id="load-legit-sample" class="btn btn-sm btn-secondary">Load Legit Sample</button>
+          </div>
+        </div>
+
+        <div class="grid-2-1 mt-md">
+          <form id="analyze-form" class="card stack-form">
+            <label>
+              <span>Sender Email Address (or "Display Name &lt;email@domain&gt;")</span>
+              <input id="email-sender" type="text" required placeholder="PayPal Security <alert@paypa1-verify.xyz>" />
+            </label>
+            <label>
+              <span>Email Subject</span>
+              <input id="email-subject" type="text" required placeholder="URGENT: Your account has been suspended" />
+            </label>
+            <label>
+              <span>Email Body Content</span>
+              <textarea id="email-content" rows="8" required placeholder="Paste the full email text here..."></textarea>
+            </label>
+            <button id="analyze-submit-btn" type="submit" class="btn btn-primary">
+              🔍 Run Threat Analysis
+            </button>
+          </form>
+
+          <!-- Standalone URL Checker -->
+          <div class="card">
+            <h3>Quick URL Inspector</h3>
+            <p class="muted">Check any standalone link safely without opening it.</p>
+            <form id="url-check-form" class="stack-form mt-md">
+              <label>
+                <span>URL to Inspect</span>
+                <input id="single-url-input" type="text" required placeholder="http://bit.ly/reset-password-now" />
+              </label>
+              <button type="submit" class="btn btn-secondary">Check URL</button>
+            </form>
+            <div id="single-url-result" class="mt-md hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ANALYSIS RESULT VIEW -->
+      <section id="view-result" class="view hidden">
+        <div class="section-header">
+          <h2>Threat Analysis Report</h2>
+          <div class="btn-group">
+            <button class="btn btn-secondary" data-nav="analyze">Analyze Another</button>
+            <button class="btn btn-secondary" data-nav="history">Back to History</button>
+          </div>
+        </div>
+        <div id="result-container" class="mt-md"></div>
+      </section>
+
+      <!-- 7. EMAIL HISTORY VIEW -->
+      <section id="view-history" class="view hidden">
+        <div class="section-header">
+          <div>
+            <h2>Analysis History</h2>
+            <p class="muted">Metadata and verdicts saved per user (email content is discarded).</p>
+          </div>
+          <button class="btn btn-primary" data-nav="analyze">+ New Scan</button>
+        </div>
+        <div id="history-container" class="card mt-md table-wrap"></div>
+      </section>
+
+      <!-- 8. SECURITY AWARENESS VIEW -->
+      <section id="view-awareness" class="view hidden">
+        <h2>Security Awareness &amp; Phishing Training</h2>
+        <p class="muted">Learn to spot social engineering tactics and test yourself below.</p>
+
+        <div class="grid-2 mt-md">
+          <div class="card">
+            <h3>🚩 Top Phishing Red Flags</h3>
+            <ul class="clean-list mt-sm">
+              <li><strong>Artificial Urgency:</strong> Threats like "account locked in 24 hours" to bypass critical thinking.</li>
+              <li><strong>Sender Mismatch:</strong> Brand name in display text (e.g., "Microsoft") sent from <code>gmail.com</code> or <code>.xyz</code>.</li>
+              <li><strong>Suspicious URLs:</strong> Raw IP addresses, shortened links (<code>bit.ly</code>), or typosquatting (<code>paypa1.com</code>).</li>
+              <li><strong>Credential Requests:</strong> Asking for passwords, OTPs, PINs, or gift card payments via email.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🛡️ Safe Verification Habits</h3>
+            <ul class="clean-list mt-sm">
+              <li>Never click login links in unexpected security alert emails.</li>
+              <li>Open a fresh browser tab and manually type the official domain.</li>
+              <li>Enable Multi-Factor Authentication (MFA) on all critical accounts.</li>
+              <li>Report suspicious emails to your campus or workplace IT security desk.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card mt-lg">
+          <div class="section-header">
+            <h3>📝 Interactive Phishing Awareness Quiz</h3>
+            <span id="quiz-score-badge" class="pill-badge hidden"></span>
+          </div>
+          <form id="quiz-form" class="mt-md"></form>
+          <div id="quiz-feedback" class="mt-md hidden"></div>
+
+          <div class="mt-lg">
+            <h4>Your Past Quiz Attempts</h4>
+            <div id="quiz-history-list" class="mt-sm muted">No quiz attempts recorded yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. ADMIN DASHBOARD VIEW -->
+      <section id="view-admin" class="view hidden">
+        <div class="section-header">
+          <div>
+            <h2>Administrator Dashboard</h2>
+            <p class="muted">System-wide telemetry, user counts, and ML model diagnostics.</p>
+          </div>
+          <span class="pill-badge">Role: Admin</span>
+        </div>
+
+        <div class="grid-4 mt-md">
+          <div class="card stat-card">
+            <div class="stat-label">Registered Users</div>
+            <div id="admin-users" class="stat-value text-sky">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Total Analyses</div>
+            <div id="admin-analyses" class="stat-value text-white">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Phishing Caught</div>
+            <div id="admin-phishing" class="stat-value text-rose">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">High-Risk Events</div>
+            <div id="admin-high" class="stat-value text-amber">0</div>
+          </div>
+        </div>
+
+        <div id="admin-model-card" class="card mt-lg"></div>
+        <div id="admin-activity-card" class="card mt-lg table-wrap"></div>
+      </section>
+
+      <!-- 10. ABOUT PROJECT VIEW -->
+      <section id="view-about" class="view hidden">
+        <div class="card">
+          <h2>About This Project</h2>
+          <p class="mt-sm">
+            <strong>AI-Powered Email Threat Detection System (SentinelMail AI)</strong> is a
+            full-stack cybersecurity engineering project designed to detect phishing emails using
+            Natural Language Processing, URL inspection, sender domain forensics, and security awareness training.
+          </p>
+
+          <div class="grid-2 mt-lg">
+            <div>
+              <h4>Architecture &amp; Stack</h4>
+              <ul class="clean-list mt-sm">
+                <li><strong>Frontend:</strong> Responsive HTML5, CSS3, Vanilla JS + Chart.js (or React + Tailwind in full repo).</li>
+                <li><strong>Backend (Connectable):</strong> Python FastAPI REST API + Pydantic validation.</li>
+                <li><strong>AI / ML:</strong> Scikit-learn TF-IDF Vectorizer + Logistic Regression trained on labelled phishing datasets.</li>
+                <li><strong>Database:</strong> SQLAlchemy ORM supporting SQLite (dev) and PostgreSQL (production).</li>
+                <li><strong>Optional APIs:</strong> Google Safe Browsing &amp; Google Gemini Explanation Assistant.</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Privacy &amp; Safety Guarantees</h4>
+              <ul class="clean-list mt-sm">
+                <li>Passwords are hashed (Argon2 on FastAPI backend; SHA-256 in browser demo mode).</li>
+                <li>Private email body text is analyzed in memory and <strong>never saved</strong> to history.</li>
+                <li>Extracted URLs are never visited or executed by the system.</li>
+                <li>Client-side demo mode transparently labels itself as heuristic-based when no ML backend is connected.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
